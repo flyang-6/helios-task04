@@ -25,14 +25,10 @@ py pc/train.py --data data_motion --out out_motion
 if ($LASTEXITCODE -ne 0) { throw "train failed" }
 
 Write-Host "[3/5] export C weights..." -ForegroundColor Cyan
-py pc/export_c.py --npz out_motion/quant.npz
+py pc/export_c.py --npz out_motion/quant.npz --fw "$fw\App"
 if ($LASTEXITCODE -ne 0) { throw "export failed" }
 
-Write-Host "[4/5] copy weights into firmware project..." -ForegroundColor Cyan
-Copy-Item "$repo\firmware\Core\Inc\model_params.h" "$fw\App\" -Force
-Copy-Item "$repo\firmware\Core\Src\model_params.c" "$fw\App\" -Force
-
-Write-Host "[5/5] build + flash..." -ForegroundColor Cyan
+Write-Host "[4/5] build + flash..." -ForegroundColor Cyan
 & powershell -ExecutionPolicy Bypass -File "$fw\build.ps1"
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 

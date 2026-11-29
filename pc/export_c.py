@@ -32,7 +32,8 @@ def c_array(ctype, name, arr, per_line=16):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--npz", default=os.path.join("out", "quant.npz"))
-    ap.add_argument("--fw", default=FW_DIR)
+    ap.add_argument("--fw", default=os.path.join("stm32", "App"),
+                    help="输出目录（默认直接写进固件工程的 App/）")
     args = ap.parse_args()
 
     if not os.path.exists(args.npz):
@@ -53,8 +54,8 @@ def main():
     assert l2 == len(LABELS), "输出维度与标签数不一致"
     assert feat_mean.size == n_in
 
-    inc = os.path.join(args.fw, "Core", "Inc")
-    src = os.path.join(args.fw, "Core", "Src")
+    inc = args.fw
+    src = args.fw
     os.makedirs(inc, exist_ok=True)
     os.makedirs(src, exist_ok=True)
 
