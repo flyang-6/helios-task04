@@ -1,0 +1,29 @@
+# ---- 采集数据（可重采，体积大，不进仓库）----
+data/
+data_motion/
+data_synth/
+
+# ---- 训练中间产物 ----
+# 注意：out_motion/ 是模型交付物（model.npz / quant.npz / metrics.json），要提交
+out/
+out_synth/
+
+# ---- 固件构建产物 ----
+stm32/build/
+build/
+*.elf
+*.map
+*.bin
+*.hex
+
+# ---- Python ----
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
