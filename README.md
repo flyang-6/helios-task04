@@ -107,7 +107,7 @@ $P,20450,1,walk,12,961,27,38                    <- 推理结果，2 Hz，演示�
 | 模型文件与转换脚本 | `out_motion/model.npz`、`out_motion/quant.npz`、`pc/export_c.py` |
 | Git 仓库（完整 commit） | 本仓库，按功能分阶段提交 |
 | 开发文档（实测数据） | `docs/dev_doc.md` |
-| 演示视频 | 见 `docs/dev_doc.md` 分镜 |
+| 演示视频 | `docs/video/demo.mp4`（上位机实时输出） |
 | AI 对话记录 | `docs/ai_session/` |
 
 ## 常见问题
