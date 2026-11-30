@@ -26,6 +26,11 @@
 
 static uint8_t s_id = 0u;
 
+uint8_t MPU_AccelCfg = 0u;
+uint8_t MPU_GyroCfg = 0u;
+
+static void i2c_bus_clear(void);
+
 static inline void dly(void)
 {
     uint32_t t0 = DWT->CYCCNT;
@@ -178,17 +183,53 @@ void MPU_BusInit(void)
     SCL_HI();
     SDA_HI();
     dly();
+    i2c_bus_clear();
+}
+
+/* I2C 总线恢复：MCU 复位时传感器可能正卡在一次传输中间，把 SDA 拉低不放。
+ * 送 9 个时钟让它把剩下的位发完，再补一个 STOP，总线才能回到空闲。 */
+static void i2c_bus_clear(void)
+{
+    int i, t;
+
+    SDA_HI();
+    dly();
+    for (i = 0; i < 9; i++) {
+        SCL_LO();
+        dly();
+        SCL_HI();
+        dly();
+    }
+    SDA_LO();
+    dly();
+    SCL_HI();
+    dly();
+    SDA_HI();
+    dly();
+
+    for (t = 0; t < 50 && (SDA_IN() == 0); t++) {
+        dly();
+    }
 }
 
 int MPU_Init(void)
 {
     uint8_t id = 0u;
+    int t, found = 0;
 
-    if (reg_read(0x75u, &id, 1) != 0) {
-        return 1;                      /* I2C 没通 */
+    for (t = 0; t < 5; t++) {
+        i2c_bus_clear();
+        if ((reg_read(0x75u, &id, 1) == 0) && ((id == 0x68u) || (id == 0x70u))) {
+            found = 1;
+            break;
+        }
+        HAL_Delay(5);
     }
     s_id = id;
-    if ((id != 0x68u) && (id != 0x70u)) {
+    if (found == 0) {
+        if (id == 0x00u || id == 0xFFu) {
+            return 1;                  /* 总线上没设备 / 被拉死 */
+        }
         return 2;                      /* 不是 MPU6050 / MPU6500 */
     }
 
@@ -202,6 +243,20 @@ int MPU_Init(void)
     (void)reg_write(0x1Bu, 0x08u);     /* 陀螺 ±500 dps */
     (void)reg_write(0x1Cu, 0x10u);     /* 加速度 ±8 g */
     HAL_Delay(10);
+
+    /* 回读校验：写不进去的话量程就是错的，数据会整体差 4 倍 */
+    (void)reg_read(0x1Bu, &MPU_GyroCfg, 1);
+    (void)reg_read(0x1Cu, &MPU_AccelCfg, 1);
+    if (MPU_AccelCfg != 0x10u) {       /* 再试一次 */
+        (void)reg_write(0x1Cu, 0x10u);
+        HAL_Delay(5);
+        (void)reg_read(0x1Cu, &MPU_AccelCfg, 1);
+    }
+    if (MPU_GyroCfg != 0x08u) {
+        (void)reg_write(0x1Bu, 0x08u);
+        HAL_Delay(5);
+        (void)reg_read(0x1Bu, &MPU_GyroCfg, 1);
+    }
     return 0;
 }
 

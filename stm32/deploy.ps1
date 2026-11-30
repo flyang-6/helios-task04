@@ -1,6 +1,6 @@
 # One-click: import public dataset -> train -> export -> copy weights -> build -> flash
 # Usage:
-#   powershell -ExecutionPolicy Bypass -File D:\stm32\helios_task04\deploy.ps1 -Zip "D:\下载\A_DeviceMotion_data.zip"
+#   powershell -ExecutionPolicy Bypass -File D:\stm32\helios_task04\deploy.ps1 -Zip "D:\???\A_DeviceMotion_data.zip"
 
 param(
     [Parameter(Mandatory = $true)][string]$Zip
@@ -8,7 +8,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$repo = "C:\Users\周飞洋\Documents\deepseek-harness\default-workspace\helios-task04"
+$repo = Join-Path $env:USERPROFILE "Documents\deepseek-harness\default-workspace\helios-task04"
 $fw = "D:\stm32\helios_task04"
 
 if (-not (Test-Path $Zip)) { throw "zip not found: $Zip" }

@@ -1,0 +1,6 @@
+  pred->   still    walk     run
+   still     347      13       0
+    walk       0     109       7
+     run       0       3     114
+
+recall: {'still': 0.9638888888888889, 'walk': 0.9396551724137931, 'run': 0.9743589743589743}

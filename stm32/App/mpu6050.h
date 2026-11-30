@@ -23,4 +23,8 @@ int MPU_ReadRaw(MPU_Raw *r);
 /* 最近一次读到的 WHO_AM_I：0x68 = MPU6050，0x70 = MPU6500/9250（兼容） */
 uint8_t MPU_WhoAmI(void);
 
+/* 初始化后回读到的量程寄存器（校验配置是否真的写进去了） */
+extern uint8_t MPU_AccelCfg;
+extern uint8_t MPU_GyroCfg;
+
 #endif /* MPU6050_H */

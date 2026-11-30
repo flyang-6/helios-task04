@@ -28,6 +28,12 @@ static volatile uint32_t s_tick = 0u;
 static uint32_t s_n_sample = 0u;
 static uint32_t s_n_err = 0u;
 
+/* 供 SWD 上位机读取的推理结果（串口不可用时靠它观察输出） */
+volatile int32_t  g_t04_cls = -1;
+volatile float    g_t04_prob[3] = {0.0f, 0.0f, 0.0f};
+volatile uint32_t g_t04_lat_us = 0u;
+volatile uint32_t g_t04_win = 0u;   /* 已完成的推理次数 */
+
 static void tx(const char *s)
 {
     HAL_UART_Transmit(&huart1, (uint8_t *)s, (uint16_t)strlen(s), 100);
@@ -48,8 +54,10 @@ void Task04_Init(void)
     st = MPU_Init();
 
     (void)snprintf(line, sizeof(line),
-                   "#BOOT,task04,mpu=0x%02X,st=%d,fs=100,win=%d,step=%d,act_ram=%lu\r\n",
-                   (unsigned)MPU_WhoAmI(), st, (int)FEAT_WIN, (int)FEAT_STEP,
+                   "#BOOT,task04,mpu=0x%02X,st=%d,ac=0x%02X,gc=0x%02X,fs=100,win=%d,step=%d,act_ram=%lu\r\n",
+                   (unsigned)MPU_WhoAmI(), st,
+                   (unsigned)MPU_AccelCfg, (unsigned)MPU_GyroCfg,
+                   (int)FEAT_WIN, (int)FEAT_STEP,
                    (unsigned long)NN_StaticRamBytes());
     tx(line);
     tx("#PRED,t_ms,cls,name,p_still,p_walk,p_run,lat_us\r\n");
@@ -103,6 +111,13 @@ void Task04_Loop(void)
     cyc = 0u;
     cls = NN_Run(feat, prob, &cyc);
     us = (uint32_t)(((uint64_t)cyc * 1000000ULL) / (uint64_t)SystemCoreClock);
+
+    g_t04_cls = cls;
+    g_t04_prob[0] = prob[0];
+    g_t04_prob[1] = prob[1];
+    g_t04_prob[2] = prob[2];
+    g_t04_lat_us = us;
+    g_t04_win++;
 
     (void)snprintf(line, sizeof(line), "$P,%lu,%d,%s,%d,%d,%d,%lu\r\n",
                    (unsigned long)HAL_GetTick(), cls, NN_LABELS[cls],

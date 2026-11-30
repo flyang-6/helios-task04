@@ -8,7 +8,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$repo = "C:\Users\周飞洋\Documents\deepseek-harness\default-workspace\helios-task04"
+$repo = Join-Path $env:USERPROFILE "Documents\deepseek-harness\default-workspace\helios-task04"
 $fw   = "D:\stm32\helios_task04"
 
 Set-Location $repo
