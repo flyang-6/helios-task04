@@ -2,7 +2,7 @@
 # Usage:  powershell -ExecutionPolicy Bypass -File D:\stm32\helios_task04\build.ps1
 
 $ErrorActionPreference = "Stop"
-$root = "D:\stm32\helios_task04"
+$root = "D:\helios_task04\stm32"
 Set-Location $root
 
 Write-Host "[1/3] locating ninja..." -ForegroundColor Cyan

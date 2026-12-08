@@ -8,8 +8,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$repo = Join-Path $env:USERPROFILE "Documents\deepseek-harness\default-workspace\helios-task04"
-$fw = "D:\stm32\helios_task04"
+$repo = "D:\helios_task04"
+$fw = "D:\helios_task04\stm32"
 
 if (-not (Test-Path $Zip)) { throw "zip not found: $Zip" }
 if (-not (Test-Path $repo)) { throw "repo not found: $repo" }

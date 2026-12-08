@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 if ([string]::IsNullOrEmpty($Repo)) {
-    $Repo = Join-Path $env:USERPROFILE "Documents\deepseek-harness\default-workspace\helios-task04"
+    $Repo = "D:\helios_task04"
 }
 if (-not (Test-Path $Repo)) { throw "repo not found: $Repo" }
 Set-Location $Repo
